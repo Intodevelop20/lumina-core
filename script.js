@@ -86,6 +86,17 @@ if (openUnknownButton && unknownPanel) {
 const SUPABASE_URL = "https://xjmxcmqyujqvlwlhyzti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_auqVmgbdEG6_HqVMW9rJPw_yKooS1Kb";
 
+const roomMessage = document.getElementById("roomMessage");
+
+if (!window.supabase) {
+  roomMessage.textContent = "ERROR: La biblioteca de Supabase no cargó.";
+} else if (!SUPABASE_URL.startsWith("https://") ||
+           !SUPABASE_URL.endsWith(".supabase.co")) {
+  roomMessage.textContent = "ERROR: La API URL no tiene el formato esperado.";
+} else {
+  roomMessage.textContent = "Biblioteca y formato de URL detectados.";
+}
+
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
