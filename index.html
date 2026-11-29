@@ -107,6 +107,41 @@
   </div>
 
   <p id="roomMessage" role="status" aria-live="polite"></p>
+        
+<!-- SALA DE ESPERA -->
+
+<div class="lobby-panel" id="lobbyPanel" hidden>
+
+  <div class="lobby-header">
+    <p class="eyebrow">THE UNKNOWN</p>
+    <h2>SALA DE ESPERA</h2>
+    <p>El universo está reuniendo a sus participantes.</p>
+  </div>
+
+  <div class="lobby-room-code">
+    <span>CÓDIGO DE INVITACIÓN</span>
+    <strong id="roomCodeDisplay">------</strong>
+  </div>
+
+  <div class="lobby-players">
+    <div class="lobby-players-header">
+      <h3>PARTICIPANTES</h3>
+      <span id="playerCount">0 jugadores</span>
+    </div>
+
+    <div id="playerList"></div>
+  </div>
+
+  <button id="startGameButton" type="button" hidden>
+    INICIAR EXPERIENCIA
+  </button>
+
+  <p class="lobby-status" id="lobbyStatus">
+    Esperando participantes...
+  </p>
+
+</div>
+
       </div>
       
     </section>
