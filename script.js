@@ -112,4 +112,19 @@ async function initializePlayerSession() {
   }
 }
 
-initializePlayerSession();
+// LÚMINA CORE - CONNECTION STATUS
+
+initializePlayerSession().then(async () => {
+  const roomMessage = document.getElementById("roomMessage");
+
+  if (!roomMessage) return;
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    roomMessage.textContent = "No se pudo conectar con Lúmina Core.";
+    return;
+  }
+
+  roomMessage.textContent = "Conexión establecida. Universo listo.";
+});
