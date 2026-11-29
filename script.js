@@ -90,3 +90,26 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+// LÚMINA CORE - ANONYMOUS AUTH
+
+async function initializePlayerSession() {
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+
+    if (sessionData.session) {
+      console.log("Lúmina Core: sesión existente.");
+      return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signInAnonymously();
+
+    if (error) throw error;
+
+    console.log("Lúmina Core: jugador conectado.");
+
+  } catch (error) {
+    console.error("Error de autenticación:", error.message);
+  }
+}
+
+initializePlayerSession();
