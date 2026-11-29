@@ -4,13 +4,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const core = document.querySelector(".core");
   const enterButton = document.querySelector(".enter-button");
-  const discoverSection = document.querySelector("#discover");
+  const discoverSection = document.querySelector("#explore");
 
-  // El núcleo responde al movimiento del usuario
+  // El núcleo responde al movimiento
   if (core) {
     core.addEventListener("pointermove", (event) => {
       const rect = core.getBoundingClientRect();
-
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
 
@@ -31,11 +30,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Entrada suave a la sección de descubrimiento
+  // Entrada a exploración
   if (enterButton && discoverSection) {
     enterButton.addEventListener("click", (event) => {
       event.preventDefault();
-
       discoverSection.scrollIntoView({
         behavior: "smooth",
         block: "start"
@@ -43,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Aparición progresiva de la tarjeta
+  // Animación de tarjeta
   const card = document.querySelector(".experience-card");
 
   if (card && "IntersectionObserver" in window) {
@@ -66,7 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   console.log("Lúmina Core: universo inicializado.");
 });
-// THE UNKNOWN - PANEL
+
+// THE UNKNOWN — PANEL
 
 const openUnknownButton = document.getElementById("openUnknownButton");
 const unknownPanel = document.getElementById("unknownPanel");
@@ -74,40 +73,52 @@ const unknownPanel = document.getElementById("unknownPanel");
 if (openUnknownButton && unknownPanel) {
   openUnknownButton.addEventListener("click", () => {
     unknownPanel.hidden = false;
-
     unknownPanel.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
   });
 }
-// LÚMINA CORE - SUPABASE CONNECTION
+
+// SUPABASE — CONFIGURACIÓN
 
 const SUPABASE_URL = "https://xjmxcmqyujqvlwlhyzti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_auqVmgbdEG6_HqVMW9rJPw_yKooS1Kb";
 
 const roomMessage = document.getElementById("roomMessage");
+const createRoomButton = document.getElementById("createRoomButton");
+const playerNameCreate = document.getElementById("playerNameCreate");
 
+let supabaseClient = null;
+
+// Comprobar biblioteca y credenciales
 if (!window.supabase) {
-  roomMessage.textContent = "ERROR: La biblioteca de Supabase no cargó.";
-} else if (!SUPABASE_URL.startsWith("https://") ||
-           !SUPABASE_URL.endsWith(".supabase.co")) {
-  roomMessage.textContent = "ERROR: La API URL no tiene el formato esperado.";
+  if (roomMessage) {
+    roomMessage.textContent = "Error: no cargó la biblioteca de Supabase.";
+  }
+} else if (
+  !SUPABASE_URL.startsWith("https://") ||
+  !SUPABASE_URL.endsWith(".supabase.co") ||
+  !SUPABASE_KEY
+) {
+  if (roomMessage) {
+    roomMessage.textContent = "Error: revisa la configuración de Supabase.";
+  }
 } else {
-  roomMessage.textContent = "Biblioteca y formato de URL detectados.";
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 }
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// LÚMINA CORE - ANONYMOUS AUTH
+// AUTENTICACIÓN ANÓNIMA
 
 async function initializePlayerSession() {
-  const roomMessage = document.getElementById("roomMessage");
-
   try {
+    if (!supabaseClient) {
+      throw new Error("Supabase no está configurado.");
+    }
+
     roomMessage.textContent = "Conectando con Lúmina Core...";
 
     const { data: sessionData, error: sessionError } =
@@ -117,7 +128,7 @@ async function initializePlayerSession() {
 
     if (sessionData.session) {
       roomMessage.textContent = "Conexión establecida. Universo listo.";
-      return;
+      return true;
     }
 
     const { data, error } =
@@ -126,20 +137,77 @@ async function initializePlayerSession() {
     if (error) throw error;
 
     if (!data.session) {
-      throw new Error("Supabase no devolvió una sesión.");
+      throw new Error("No se pudo crear la sesión.");
     }
 
     roomMessage.textContent = "Conexión establecida. Universo listo.";
     console.log("Lúmina Core: jugador conectado.");
+
+    return true;
 
   } catch (error) {
     console.error("Error de autenticación:", error);
 
     roomMessage.textContent =
       "Error de conexión: " + error.message;
+
+    return false;
   }
 }
 
-// INICIAR CONEXIÓN
+const sessionReady = initializePlayerSession();
 
-initializePlayerSession();
+// CREAR SALA
+
+if (createRoomButton) {
+  createRoomButton.addEventListener("click", async () => {
+    const playerName = playerNameCreate.value.trim();
+
+    if (playerName.length < 2 || playerName.length > 20) {
+      roomMessage.textContent =
+        "Escribe un nombre de entre 2 y 20 caracteres.";
+      return;
+    }
+
+    createRoomButton.disabled = true;
+    roomMessage.textContent = "Creando tu sala...";
+
+    try {
+      const authenticated = await sessionReady;
+
+      if (!authenticated) {
+        throw new Error("No se pudo establecer tu sesión.");
+      }
+
+      const { data, error } = await supabaseClient.rpc(
+        "create_room",
+        {
+          p_player_name: playerName
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        throw new Error("Supabase no devolvió los datos de la sala.");
+      }
+
+      const room = data[0];
+
+      roomMessage.textContent =
+        "¡Sala creada! Tu código de invitación es: " +
+        room.room_code;
+
+      console.log("Sala creada:", room.room_id, room.room_code);
+
+    } catch (error) {
+      console.error("Error al crear la sala:", error);
+
+      roomMessage.textContent =
+        "No se pudo crear la sala: " + error.message;
+
+    } finally {
+      createRoomButton.disabled = false;
+    }
+  });
+}
