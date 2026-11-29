@@ -90,41 +90,45 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
 // LÚMINA CORE - ANONYMOUS AUTH
 
 async function initializePlayerSession() {
+  const roomMessage = document.getElementById("roomMessage");
+
   try {
-    const { data: sessionData } = await supabaseClient.auth.getSession();
+    roomMessage.textContent = "Conectando con Lúmina Core...";
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
 
     if (sessionData.session) {
-      console.log("Lúmina Core: sesión existente.");
+      roomMessage.textContent = "Conexión establecida. Universo listo.";
       return;
     }
 
-    const { data, error } = await supabaseClient.auth.signInAnonymously();
+    const { data, error } =
+      await supabaseClient.auth.signInAnonymously();
 
     if (error) throw error;
 
+    if (!data.session) {
+      throw new Error("Supabase no devolvió una sesión.");
+    }
+
+    roomMessage.textContent = "Conexión establecida. Universo listo.";
     console.log("Lúmina Core: jugador conectado.");
 
   } catch (error) {
-    console.error("Error de autenticación:", error.message);
+    console.error("Error de autenticación:", error);
+
+    roomMessage.textContent =
+      "Error de conexión: " + error.message;
   }
 }
 
-// LÚMINA CORE - CONNECTION STATUS
+// INICIAR CONEXIÓN
 
-initializePlayerSession().then(async () => {
-  const roomMessage = document.getElementById("roomMessage");
-
-  if (!roomMessage) return;
-
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error || !data.session) {
-    roomMessage.textContent = "No se pudo conectar con Lúmina Core.";
-    return;
-  }
-
-  roomMessage.textContent = "Conexión establecida. Universo listo.";
-});
+initializePlayerSession();
