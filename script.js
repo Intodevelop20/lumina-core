@@ -157,6 +157,221 @@ async function initializePlayerSession() {
 
 const sessionReady = initializePlayerSession();
 
+
+ // LOBBY — SISTEMA DE SALA
+
+const lobbyPanel = document.getElementById("lobbyPanel");
+const roomCodeDisplay = document.getElementById("roomCodeDisplay");
+const playerCount = document.getElementById("playerCount");
+const playerList = document.getElementById("playerList");
+const startGameButton = document.getElementById("startGameButton");
+const lobbyStatus = document.getElementById("lobbyStatus");
+
+let currentRoomId = null;
+let currentRoomCode = null;
+let lobbyChannel = null;
+
+async function openLobby(roomId, roomCode) {
+  currentRoomId = roomId;
+  currentRoomCode = roomCode;
+
+  if (lobbyPanel) {
+    lobbyPanel.hidden = false;
+  }
+
+  if (roomCodeDisplay) {
+    roomCodeDisplay.textContent = roomCode;
+  }
+
+  if (lobbyPanel) {
+    lobbyPanel.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+
+  await refreshLobby();
+
+  if (lobbyChannel) {
+    await supabaseClient.removeChannel(lobbyChannel);
+  }
+
+  lobbyChannel = supabaseClient
+    .channel("lobby-" + roomId)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "room_players",
+        filter: "room_id=eq." + roomId
+      },
+      () => refreshLobby()
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "rooms",
+        filter: "id=eq." + roomId
+      },
+      () => refreshLobby()
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        if (lobbyStatus) {
+          lobbyStatus.textContent =
+            "Conectado. Esperando participantes...";
+        }
+      }
+    });
+}
+
+async function refreshLobby() {
+  if (!currentRoomId || !supabaseClient) return;
+
+  try {
+    const { data: room, error: roomError } =
+      await supabaseClient
+        .from("rooms")
+        .select("id, code, host_id, status, max_players")
+        .eq("id", currentRoomId)
+        .single();
+
+    if (roomError) throw roomError;
+
+    const { data: players, error: playersError } =
+      await supabaseClient
+        .from("room_players")
+        .select("user_id, player_name")
+        .eq("room_id", currentRoomId)
+        .order("joined_at", { ascending: true });
+
+    if (playersError) throw playersError;
+
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+
+    const userId = userData.user.id;
+    const isHost = room.host_id === userId;
+
+    if (roomCodeDisplay) {
+      roomCodeDisplay.textContent = room.code;
+    }
+
+    if (playerCount) {
+      playerCount.textContent =
+        players.length + " / " + room.max_players + " jugadores";
+    }
+
+    if (playerList) {
+      playerList.replaceChildren();
+
+      players.forEach((player) => {
+        const item = document.createElement("div");
+
+        item.style.cssText = `
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:14px;
+          border:1px solid rgba(155,101,255,0.2);
+          background:rgba(155,101,255,0.06);
+          border-radius:12px;
+          color:#f4f0ff;
+        `;
+
+        const name = document.createElement("span");
+        name.textContent = player.player_name;
+
+        item.appendChild(name);
+
+        if (player.user_id === room.host_id) {
+          const hostLabel = document.createElement("span");
+
+          hostLabel.textContent = "ANFITRIÓN";
+          hostLabel.style.cssText = `
+            color:#45b8ff;
+            font-size:0.75rem;
+            letter-spacing:1px;
+          `;
+
+          item.appendChild(hostLabel);
+        }
+
+        playerList.appendChild(item);
+      });
+    }
+
+    if (startGameButton) {
+      startGameButton.hidden =
+        !isHost || room.status !== "waiting";
+    }
+
+    if (lobbyStatus) {
+      if (room.status === "playing") {
+        lobbyStatus.textContent =
+          "La experiencia ha comenzado.";
+      } else if (room.status === "finished") {
+        lobbyStatus.textContent =
+          "Esta sala ha finalizado.";
+      } else {
+        lobbyStatus.textContent = isHost
+          ? "Eres el anfitrión. Puedes iniciar cuando haya al menos 2 jugadores."
+          : "Esperando a que el anfitrión inicie la experiencia...";
+      }
+    }
+
+  } catch (error) {
+    console.error("Error actualizando lobby:", error);
+
+    if (lobbyStatus) {
+      lobbyStatus.textContent =
+        "No se pudo actualizar la sala.";
+    }
+  }
+}
+
+// INICIAR EXPERIENCIA
+
+if (startGameButton) {
+  startGameButton.addEventListener("click", async () => {
+    startGameButton.disabled = true;
+
+    if (lobbyStatus) {
+      lobbyStatus.textContent = "Iniciando experiencia...";
+    }
+
+    try {
+      const { error } = await supabaseClient.rpc(
+        "start_room",
+        {
+          p_room_id: currentRoomId
+        }
+      );
+
+      if (error) throw error;
+
+      await refreshLobby();
+
+    } catch (error) {
+      console.error("Error iniciando sala:", error);
+
+      if (lobbyStatus) {
+        lobbyStatus.textContent =
+          "No se pudo iniciar: " + error.message;
+      }
+
+    } finally {
+      startGameButton.disabled = false;
+    }
+  });
+}
+
+
 // CREAR SALA
 
 if (createRoomButton) {
