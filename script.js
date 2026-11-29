@@ -211,3 +211,64 @@ if (createRoomButton) {
     }
   });
 }
+
+// UNIRSE A UNA SALA
+
+const joinRoomButton = document.getElementById("joinRoomButton");
+const playerNameJoin = document.getElementById("playerNameJoin");
+const roomCodeInput = document.getElementById("roomCodeInput");
+
+if (joinRoomButton) {
+  joinRoomButton.addEventListener("click", async () => {
+    const playerName = playerNameJoin.value.trim();
+    const roomCode = roomCodeInput.value.trim().toUpperCase();
+
+    if (playerName.length < 2 || playerName.length > 20) {
+      roomMessage.textContent =
+        "Escribe un nombre de entre 2 y 20 caracteres.";
+      return;
+    }
+
+    if (!/^[A-Z0-9]{6}$/.test(roomCode)) {
+      roomMessage.textContent =
+        "El código debe tener 6 caracteres.";
+      return;
+    }
+
+    joinRoomButton.disabled = true;
+    roomMessage.textContent = "Buscando sala...";
+
+    try {
+      const authenticated = await sessionReady;
+
+      if (!authenticated) {
+        throw new Error("No se pudo establecer tu sesión.");
+      }
+
+      const { data, error } = await supabaseClient.rpc(
+        "join_room",
+        {
+          p_room_code: roomCode,
+          p_player_name: playerName
+        }
+      );
+
+      if (error) throw error;
+
+      roomMessage.textContent =
+        "¡Te has unido a la sala " + roomCode + "!";
+
+      console.log("Jugador unido:", data);
+
+    } catch (error) {
+      console.error("Error al unirse:", error);
+
+      roomMessage.textContent =
+        "No se pudo entrar: " + error.message;
+
+    } finally {
+      joinRoomButton.disabled = false;
+    }
+  });
+}
+
