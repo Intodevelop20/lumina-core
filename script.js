@@ -475,6 +475,7 @@ if (joinRoomButton) {
         "¡Te has unido a la sala " + roomCode + "!";
 
       console.log("Jugador unido:", data);
+      await openLobby(data.room_id, roomCode);
 
     } catch (error) {
       console.error("Error al unirse:", error);
