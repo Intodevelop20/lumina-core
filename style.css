@@ -516,3 +516,102 @@ h1 {
     scroll-behavior: auto !important;
   }
 }
+/* THE UNKNOWN - ROOM PANEL */
+
+.unknown-panel {
+  margin-top: 50px;
+  padding: 35px;
+  border: 1px solid rgba(155, 101, 255, 0.25);
+  border-radius: 20px;
+  background: rgba(16, 18, 41, 0.75);
+  backdrop-filter: blur(15px);
+}
+
+.unknown-panel[hidden] {
+  display: none;
+}
+
+.unknown-panel-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.unknown-panel-header h2 {
+  color: var(--white);
+  margin: 15px 0;
+}
+
+.unknown-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.unknown-option {
+  padding: 25px;
+  border: 1px solid rgba(69, 184, 255, 0.15);
+  border-radius: 16px;
+  background: rgba(7, 8, 23, 0.65);
+}
+
+.unknown-option h3 {
+  color: var(--blue);
+  margin-bottom: 20px;
+}
+
+.unknown-option label {
+  display: block;
+  color: var(--muted);
+  margin: 15px 0 8px;
+  font-size: 0.9rem;
+}
+
+.unknown-option input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid rgba(155, 101, 255, 0.3);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--white);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.unknown-option input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 12px rgba(155, 101, 255, 0.15);
+}
+
+.unknown-option button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.unknown-option button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(155, 101, 255, 0.25);
+}
+
+#roomMessage {
+  text-align: center;
+  color: var(--blue);
+  margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+  .unknown-panel {
+    padding: 20px;
+  }
+
+  .unknown-actions {
+    grid-template-columns: 1fr;
+  }
+}
