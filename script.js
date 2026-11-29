@@ -81,3 +81,12 @@ if (openUnknownButton && unknownPanel) {
     });
   });
 }
+// LÚMINA CORE - SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://xjmxcmqyujqvlwlhyzti.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_auqVmgbdEG6_HqVMW9rJPw_yKooS1Kb";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
