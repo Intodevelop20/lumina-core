@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070817">
+  <meta name="description" content="Lúmina Core: un universo por descubrir. Experiencias por vivir.">
+  <title>Lúmina Core — Beyond the Screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="#" class="logo">LÚMINA<span>CORE</span></a>
+    <a href="#discover" class="header-link">DESCUBRIR</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="universe">
+        <div class="core">
+          <div class="core-inner"></div>
+        </div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+      </div>
+
+      <div class="hero-content">
+        <p class="eyebrow">A NEW UNIVERSE AWAITS</p>
+        <h1>THERE IS MORE<br>BEYOND THE SCREEN.</h1>
+        <p class="description">
+          Un universo por descubrir.<br>
+          Experiencias por vivir.
+        </p>
+        <a href="#discover" class="enter-button">
+          EXPLORAR EL UNIVERSO <span>↗</span>
+        </a>
+      </div>
+
+      <div class="scroll-indicator">
+        <span></span>
+        DESLIZA PARA DESCUBRIR
+      </div>
+    </section>
+
+    <section class="discover" id="discover">
+      <p class="eyebrow">BEYOND THE ORDINARY</p>
+      <h2>Esto es solo el comienzo.</h2>
+      <p>
+        No vienes solamente a mirar.<br>
+        Vienes a formar parte de algo.
+      </p>
+
+      <div class="experience-card">
+        <div class="card-symbol">?</div>
+        <div class="card-content">
+          <span>EXPERIENCIA 001</span>
+          <h3>THE UNKNOWN</h3>
+          <p>
+            Nadie sabe qué va a suceder.
+            Cada decisión puede cambiarlo todo.
+          </p>
+          <span class="coming-soon">PRÓXIMAMENTE</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#" class="logo">LÚMINA<span>CORE</span></a>
+    <p>THERE IS MORE BEYOND THE SCREEN.</p>
+    <span>© 2026 LÚMINA CORE</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
