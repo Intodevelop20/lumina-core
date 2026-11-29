@@ -171,6 +171,220 @@ let currentRoomId = null;
 let currentRoomCode = null;
 let lobbyChannel = null;
 
+
+ // CORE HUB — MOTOR 3D
+
+let hubScene3D = null;
+let hubCamera = null;
+let hubRenderer = null;
+let hubAnimationId = null;
+let hubPortal = null;
+
+function initializeHub() {
+  const container = document.getElementById("hubScene");
+  const coreHub = document.getElementById("coreHub");
+
+  if (!container || !coreHub || !window.THREE) {
+    console.error("No se pudo iniciar el universo 3D.");
+    return;
+  }
+
+  if (hubRenderer) return;
+
+  coreHub.hidden = false;
+
+  const THREE = window.THREE;
+
+  hubScene3D = new THREE.Scene();
+  hubScene3D.background = new THREE.Color(0x050713);
+  hubScene3D.fog = new THREE.Fog(0x050713, 12, 35);
+
+  hubCamera = new THREE.PerspectiveCamera(
+    65,
+    coreHub.clientWidth / coreHub.clientHeight,
+    0.1,
+    100
+  );
+
+  hubCamera.position.set(0, 5, 12);
+  hubCamera.lookAt(0, 2, 0);
+
+  hubRenderer = new THREE.WebGLRenderer({
+    antialias: false,
+    alpha: false
+  });
+
+  hubRenderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.5)
+  );
+
+  hubRenderer.setSize(
+    coreHub.clientWidth,
+    coreHub.clientHeight
+  );
+
+  container.appendChild(hubRenderer.domElement);
+
+  // ILUMINACIÓN
+
+  const ambientLight = new THREE.AmbientLight(
+    0x8999ff,
+    2
+  );
+
+  hubScene3D.add(ambientLight);
+
+  const portalLight = new THREE.PointLight(
+    0x7c45ff,
+    30,
+    18
+  );
+
+  portalLight.position.set(0, 3, 0);
+  hubScene3D.add(portalLight);
+
+  // PLATAFORMA CENTRAL
+
+  const platformGeometry = new THREE.CylinderGeometry(
+    5,
+    5.5,
+    0.5,
+    64
+  );
+
+  const platformMaterial = new THREE.MeshStandardMaterial({
+    color: 0x171b3d,
+    metalness: 0.8,
+    roughness: 0.35
+  });
+
+  const platform = new THREE.Mesh(
+    platformGeometry,
+    platformMaterial
+  );
+
+  platform.position.y = 0;
+  hubScene3D.add(platform);
+
+  // ANILLO LUMINOSO DE LA PLATAFORMA
+
+  const floorRing = new THREE.Mesh(
+    new THREE.TorusGeometry(4.7, 0.045, 8, 80),
+    new THREE.MeshBasicMaterial({
+      color: 0x45b8ff
+    })
+  );
+
+  floorRing.rotation.x = Math.PI / 2;
+  floorRing.position.y = 0.28;
+  hubScene3D.add(floorRing);
+
+  // PORTAL CENTRAL
+
+  hubPortal = new THREE.Group();
+  hubPortal.position.set(0, 2.8, 0);
+
+  const portalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.65, 0.12, 16, 80),
+    new THREE.MeshStandardMaterial({
+      color: 0x9b65ff,
+      emissive: 0x632cff,
+      emissiveIntensity: 3,
+      metalness: 0.5,
+      roughness: 0.2
+    })
+  );
+
+  hubPortal.add(portalRing);
+
+  const innerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.35, 0.035, 8, 80),
+    new THREE.MeshBasicMaterial({
+      color: 0x45b8ff
+    })
+  );
+
+  hubPortal.add(innerRing);
+
+  const portalCore = new THREE.Mesh(
+    new THREE.CircleGeometry(1.4, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0x25105c,
+      transparent: true,
+      opacity: 0.7,
+      side: THREE.DoubleSide
+    })
+  );
+
+  hubPortal.add(portalCore);
+  hubScene3D.add(hubPortal);
+
+  // ESTRELLAS
+
+  const starGeometry = new THREE.BufferGeometry();
+  const starPositions = [];
+
+  for (let i = 0; i < 700; i++) {
+    starPositions.push(
+      (Math.random() - 0.5) * 70,
+      Math.random() * 35,
+      (Math.random() - 0.5) * 70
+    );
+  }
+
+  starGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPositions, 3)
+  );
+
+  const stars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+      color: 0xc3caff,
+      size: 0.055
+    })
+  );
+
+  hubScene3D.add(stars);
+
+  // ANIMACIÓN
+
+  function animateHub() {
+    hubAnimationId = requestAnimationFrame(animateHub);
+
+    hubPortal.rotation.y += 0.003;
+    hubPortal.children[1].rotation.z += 0.008;
+    stars.rotation.y += 0.00015;
+
+    hubRenderer.render(hubScene3D, hubCamera);
+  }
+
+  animateHub();
+
+  // ADAPTACIÓN A PANTALLAS
+
+  window.addEventListener("resize", () => {
+    if (!hubRenderer || !coreHub.clientWidth) return;
+
+    hubCamera.aspect =
+      coreHub.clientWidth / coreHub.clientHeight;
+
+    hubCamera.updateProjectionMatrix();
+
+    hubRenderer.setSize(
+      coreHub.clientWidth,
+      coreHub.clientHeight
+    );
+
+    hubRenderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 1.5)
+    );
+  });
+
+  console.log("LÚMINA CORE: núcleo 3D inicializado.");
+}
+
+
 async function openLobby(roomId, roomCode) {
   currentRoomId = roomId;
   currentRoomCode = roomCode;
