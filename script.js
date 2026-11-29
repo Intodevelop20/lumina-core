@@ -538,6 +538,17 @@ async function refreshLobby() {
           : "Esperando a que el anfitrión inicie la experiencia...";
       }
     }
+    
+// TRANSICIÓN AL CORE HUB
+
+if (room.status === "playing") {
+  if (lobbyPanel) {
+    lobbyPanel.hidden = true;
+  }
+
+  initializeHub();
+}
+
 
   } catch (error) {
     console.error("Error actualizando lobby:", error);
