@@ -66,3 +66,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   console.log("Lúmina Core: universo inicializado.");
 });
+// THE UNKNOWN - PANEL
+
+const openUnknownButton = document.getElementById("openUnknownButton");
+const unknownPanel = document.getElementById("unknownPanel");
+
+if (openUnknownButton && unknownPanel) {
+  openUnknownButton.addEventListener("click", () => {
+    unknownPanel.hidden = false;
+
+    unknownPanel.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  });
+}
