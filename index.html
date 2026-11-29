@@ -64,6 +64,51 @@
         DESCUBRE LO QUE HAY MÁS ALLÁ
       </div>
 
+      <div class="unknown-panel" id="unknownPanel" hidden>
+  <div class="unknown-panel-header">
+    <p class="eyebrow">ENTER THE UNKNOWN</p>
+    <h2>Tu experiencia comienza aquí.</h2>
+    <p class="section-description">
+      Crea una sala o únete a una existente.
+    </p>
+  </div>
+
+  <div class="unknown-actions">
+    <div class="unknown-option">
+      <h3>CREAR UNA SALA</h3>
+      <label for="playerNameCreate">Tu nombre</label>
+      <input
+        id="playerNameCreate"
+        type="text"
+        maxlength="20"
+        placeholder="Escribe tu nombre"
+      >
+      <button id="createRoomButton" type="button">CREAR SALA</button>
+    </div>
+
+    <div class="unknown-option">
+      <h3>UNIRSE A UNA SALA</h3>
+      <label for="playerNameJoin">Tu nombre</label>
+      <input
+        id="playerNameJoin"
+        type="text"
+        maxlength="20"
+        placeholder="Escribe tu nombre"
+      >
+      <label for="roomCodeInput">Código de invitación</label>
+      <input
+        id="roomCodeInput"
+        type="text"
+        maxlength="6"
+        placeholder="ABC123"
+      >
+      <button id="joinRoomButton" type="button">UNIRSE</button>
+    </div>
+  </div>
+
+  <p id="roomMessage" role="status" aria-live="polite"></p>
+      </div>
+      
     </section>
 
     <!-- EXPLORACIÓN -->
