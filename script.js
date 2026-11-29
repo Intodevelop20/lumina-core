@@ -414,6 +414,7 @@ if (createRoomButton) {
         room.room_code;
 
       console.log("Sala creada:", room.room_id, room.room_code);
+      await openLobby(room.room_id, room.room_code);
 
     } catch (error) {
       console.error("Error al crear la sala:", error);
